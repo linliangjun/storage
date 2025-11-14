@@ -30,7 +30,7 @@ import java.util.List;
  * @author linliangjun
  * @since 2025/11/13
  */
-public class TestBatchProcessor<T> extends BatchProcessor<T> {
+public class TestBatchProcessor<T> extends BatchProcessor<T, RuntimeException> {
 
     /**
      * 已处理的批次列表

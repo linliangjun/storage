@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * @author linliangjun
  * @since 2025/11/13
  */
-public abstract class BatchProcessor<T> implements AutoCloseable {
+public abstract class BatchProcessor<T, E extends Throwable> implements AutoCloseable {
 
     /**
      * 批次
@@ -70,7 +70,7 @@ public abstract class BatchProcessor<T> implements AutoCloseable {
      *
      * @param item 要收集的元素，可以为 {@code null}
      */
-    public final void collect(@Nullable T item) {
+    public final void collect(@Nullable T item) throws E {
         batch.add(item);
         if (batchCommitStrategy.shouldCommit(batch)) {
             commit();
@@ -82,7 +82,7 @@ public abstract class BatchProcessor<T> implements AutoCloseable {
      *
      * <p>提交剩余批次并执行 {@link #afterAllBatch()}。应在所有元素收集完成后调用。</p>
      */
-    public final void finish() {
+    public final void finish() throws E {
         commit();
         afterAllBatch();
     }
@@ -93,7 +93,7 @@ public abstract class BatchProcessor<T> implements AutoCloseable {
      * <p>如果批次不为空，会调用 {@link #doBatch(Batch)} 处理批次，然后清空批次。
      * 子类可以重写此方法以实现重试、事务控制等逻辑。</p>
      */
-    protected void commit() {
+    protected void commit() throws E {
         if (batch.isNotEmpty()) {
             doBatch(batch);
             batch.incrementIndex();
@@ -108,7 +108,7 @@ public abstract class BatchProcessor<T> implements AutoCloseable {
      *
      * @param batch 要处理的批次
      */
-    protected abstract void doBatch(@NonNull Batch<@Nullable T> batch);
+    protected abstract void doBatch(@NonNull Batch<@Nullable T> batch) throws E;
 
     /**
      * 所有批次处理完成后的回调方法。
